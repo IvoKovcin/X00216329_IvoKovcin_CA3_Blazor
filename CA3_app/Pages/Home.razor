@@ -19,6 +19,13 @@
     <p></p>
 </div>
 
+@* box to choose how many days ahead to show *@
+<div>
+    <label for="days">Number of days (1–15)</label>
+    <input id="days" type="number" class="form-control" @bind="days" />
+    <p></p>
+</div>
+
 @* button - gets the forecast for the chosen place *@
 <div>
     <button class="btn btn-primary" @onclick="GetWeatherAsync">Check the forecast</button>
@@ -28,7 +35,7 @@
 @* table - only shows when the forecast was found, one row for each day *@
 @if (found && data != null)
 {
-    <h3>@shownSpot – next 7 days</h3>
+    <h3>@shownSpot – next @data.daily.time.Count days</h3>
     <table class="table">
         @* top row with the column names *@
         <thead>
@@ -70,6 +77,9 @@
     // place shown in the table, current data displayed
     private string shownSpot = "";
 
+    // number of days to show - starts at 7
+    private int days = 7;
+
     // Data from the API
     private Root? data;
 
@@ -79,7 +89,7 @@
     // message shown to the user if something goes wrong
     private string errormessage = "";
 
-    // gets the 7 day forecast for the chosen place
+    // gets the daily forecast for the chosen place
     private async Task GetWeatherAsync()
     {
         try
@@ -94,21 +104,21 @@
                 return;
             }
 
-            // web address for the API call - the place, the wind and rain for each day, Irish time, 7 days
+            // web address for the API call - the place, the wind and rain for each day, Irish time, chosen number of days
             string uri = "https://api.open-meteo.com/v1/forecast?latitude=" + spot.Latitude + "&longitude=" + spot.Longitude
-                + "&daily=wind_speed_10m_max,precipitation_sum&timezone=Europe/Dublin&forecast_days=7";
+                + "&daily=wind_speed_10m_max,precipitation_sum&timezone=Europe/Dublin&forecast_days=" + days;
 
             // ask for the weather and wait for the answer
             data = await Http.GetFromJsonAsync<Root>(uri);
 
-            // it worked - show the place name and clear any old error message
+            // if it worked - shows the place name and clear old error message
             shownSpot = spot.Name;
             found = true;
             errormessage = String.Empty;
         }
         catch (Exception e)
         {
-            // it didn't work - hide the table and show what went wrong
+            // if it didn't work - hide the table and show what went wrong
             found = false;
             errormessage = e.Message;
         }
