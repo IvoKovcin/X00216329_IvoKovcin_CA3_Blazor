@@ -1,7 +1,145 @@
 ﻿@page "/"
+@inject HttpClient Http
+@using CA3_app.Models
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Dublin Fishing Forecast</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Dublin Fishing Forecast</h1>
+<p>A good day to fish --> wind up to 28 km/h and rain up to 7.5 mm.</p>
 
-Welcome to your new app.
+@* dropdown to pick a place - one option for each spot in the list *@
+<div>
+    <label for="spot">Fishing spot</label>
+    <select id="spot" class="form-control" @bind="spotName">
+        @foreach (var spot in FishingSpots.All)
+        {
+            <option value="@spot.Name">@spot.Name</option>
+        }
+    </select>
+    <p></p>
+</div>
+
+@* button - gets the forecast for the chosen place *@
+<div>
+    <button class="btn btn-primary" @onclick="GetWeatherAsync">Check the forecast</button>
+</div>
+<br />
+
+@* table - only shows when the forecast was found, one row for each day *@
+@if (found && data != null)
+{
+    <h3>@shownSpot – next 7 days</h3>
+    <table class="table">
+        @* top row with the column names *@
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Max wind (km/h)</th>
+                <th>Rain (mm)</th>
+                <th>Fishing?</th>
+            </tr>
+        </thead>
+
+        @* one row for each day *@
+        <tbody>
+            @for (int i = 0; i < data.daily.time.Count; i++)
+            {
+                double wind = data.daily.wind_speed_10m_max[i];
+                double rain = data.daily.precipitation_sum[i];
+                <tr>
+                    <td>@data.daily.time[i]</td>
+                    <td>@wind</td>
+                    <td>@rain</td>
+                    <td>@Verdict(wind, rain)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* credit to open meteo as their free licence asks for this *@
+    <p><small>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></small></p>
+}
+
+@* error message in red - empty when everything works *@
+<p class="text-danger">@errormessage</p>
+
+@code {
+    // Spot choice in the dropdown - default as howth
+    private string spotName = "Howth Harbour";
+
+    // place shown in the table, current data displayed
+    private string shownSpot = "";
+
+    // Data from the API
+    private Root? data;
+
+    // true when the forecast came back ok - the table only shows when this is true
+    private bool found;
+
+    // message shown to the user if something goes wrong
+    private string errormessage = "";
+
+    // gets the 7 day forecast for the chosen place
+    private async Task GetWeatherAsync()
+    {
+        try
+        {
+            // Find the chosen spot from the dropdown in the list
+            FishingSpot? spot = FishingSpots.All.FirstOrDefault(s => s.Name == spotName);
+
+            // stop here if no place is picked
+            if (spot == null)
+            {
+                errormessage = "Please choose a fishing spot.";
+                return;
+            }
+
+            // web address for the API call - the place, the wind and rain for each day, Irish time, 7 days
+            string uri = "https://api.open-meteo.com/v1/forecast?latitude=" + spot.Latitude + "&longitude=" + spot.Longitude
+                + "&daily=wind_speed_10m_max,precipitation_sum&timezone=Europe/Dublin&forecast_days=7";
+
+            // ask for the weather and wait for the answer
+            data = await Http.GetFromJsonAsync<Root>(uri);
+
+            // it worked - show the place name and clear any old error message
+            shownSpot = spot.Name;
+            found = true;
+            errormessage = String.Empty;
+        }
+        catch (Exception e)
+        {
+            // it didn't work - hide the table and show what went wrong
+            found = false;
+            errormessage = e.Message;
+        }
+    }
+
+    // Loads the default fishing spot when the page loads
+    protected override async Task OnInitializedAsync()
+    {
+        await GetWeatherAsync();
+    }
+
+    // decides if a day is good for fishing and says why - good day --> wind up to 28 km/h and rain up to 7.5 mm
+    private string Verdict(double wind, double rain)
+    {
+        if (wind > 28 && rain > 7.5) return "NO - Too windy and too much rain";
+        if (wind > 28) return "NO - Too windy";
+        if (rain > 7.5) return "NO - Too much rain";
+        return "YES - Good day to fish";
+    }
+
+    // matches the layout of the weather data we get from the API, so it can be read into these classes - only the parts we need
+    public class Daily
+    {
+        // date, wind speed and rain in mm - one value for each day
+        public List<string> time { get; set; } = new();
+        public List<double> wind_speed_10m_max { get; set; } = new();
+        public List<double> precipitation_sum { get; set; } = new();
+    }
+
+    public class Root
+    {
+        public Daily daily { get; set; } = new();
+    }
+}
