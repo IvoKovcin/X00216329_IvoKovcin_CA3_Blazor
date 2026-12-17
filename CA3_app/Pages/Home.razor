@@ -19,10 +19,10 @@
     <p></p>
 </div>
 
-@* box to choose how many days ahead to show *@
+@* box to input how many days ahead to show 1-15*@
 <div>
     <label for="days">Number of days (1–15)</label>
-    <input id="days" type="number" class="form-control" @bind="days" />
+    <input id="days" type="number" min="1" max="15" class="form-control" @bind="days" />
     <p></p>
 </div>
 
@@ -96,6 +96,15 @@
         {
             // Find the chosen spot from the dropdown in the list
             FishingSpot? spot = FishingSpots.All.FirstOrDefault(s => s.Name == spotName);
+
+
+            // Input validation of days
+            if (days < 1 || days > 15)
+            {
+                found = false;
+                errormessage = "Number of days must be between 1 and 15.";
+                return;
+            }
 
             // stop here if no place is picked
             if (spot == null)
