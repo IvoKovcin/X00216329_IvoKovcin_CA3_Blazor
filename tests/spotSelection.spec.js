@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('test', async ({ page }) => {
+  await page.goto('http://127.0.0.1:5173/');
+  await expect(page.getByText('Fishing spot')).toBeVisible();
+  await expect(page.getByLabel('Fishing spot')).toBeVisible();
+  await page.getByLabel('Fishing spot').selectOption('Dún Laoghaire Harbour');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByRole('heading', { name: 'Dún Laoghaire Harbour – next' })).toBeVisible();
+  await page.getByLabel('Fishing spot').selectOption('Great South Wall (Poolbeg)');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByLabel('Fishing spot')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Great South Wall (Poolbeg) –' })).toBeVisible();
+  await page.getByLabel('Fishing spot').selectOption('Skerries Harbour');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByLabel('Fishing spot')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Skerries Harbour – next 7 days' })).toBeVisible();
+  await page.getByLabel('Fishing spot').selectOption('River Liffey, Islandbridge');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByRole('heading', { name: 'River Liffey, Islandbridge –' })).toBeVisible();
+  await expect(page.locator('h3')).toContainText('River Liffey, Islandbridge – next 7 days');
+  await page.getByLabel('Fishing spot').selectOption('Bohernabreena Reservoir');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByRole('heading', { name: 'Bohernabreena Reservoir –' })).toBeVisible();
+  await expect(page.locator('h3')).toContainText('Bohernabreena Reservoir – next 7 days');
+  await page.getByLabel('Fishing spot').selectOption('Blessington Lakes');
+  await page.getByRole('button', { name: 'Check the forecast' }).click();
+  await expect(page.getByRole('heading', { name: 'Blessington Lakes – next 7' })).toBeVisible();
+  await expect(page.locator('h3')).toContainText('Blessington Lakes – next 7 days');
+});

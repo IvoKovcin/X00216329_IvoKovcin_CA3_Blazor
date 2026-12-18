@@ -1,0 +1,23 @@
+{
+  "name": "ca3_app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IvoKovcin/X00216329_IvoKovcin_CA3_Blazor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/IvoKovcin/X00216329_IvoKovcin_CA3_Blazor/issues"
+  },
+  "homepage": "https://github.com/IvoKovcin/X00216329_IvoKovcin_CA3_Blazor#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
