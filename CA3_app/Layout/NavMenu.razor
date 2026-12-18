@@ -1,23 +1,23 @@
-﻿
-<div class="top-row ps-3 navbar navbar-dark">
+﻿@* top bar - app name, then the menu button with the links *@
+<nav class="navbar navbar-dark bg-dark px-3">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Fishing Forecast</a>
+
+        @* menu button - shows or hides the links *@
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
+
+        @* links - only shown after the menu button is clicked, each one on its own row under the bar *@
+        @if (!collapseNavMenu)
+        {
+            <div class="w-100">
+                <a class="nav-link text-light" href="https://github.com/IvoKovcin/X00216329_IvoKovcin_CA3_Blazor" target="_blank">GitHub</a>
+                <a class="nav-link text-light" href="https://open-meteo.com/" target="_blank">Open-Meteo</a>
+            </div>
+        }
     </div>
-</div>
-
-<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-    </nav>
-</div>
+</nav>
 
 @code {
     private bool collapseNavMenu = true;
